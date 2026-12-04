@@ -14,7 +14,7 @@ v3 put `VITE_GROQ_API_KEY` into the public JavaScript bundle. If that key was ev
 | Name | Required | Value |
 |---|---|---|
 | `GROQ_API_KEY` | Yes | The new key. No `VITE_` prefix, so Vite never bundles it. |
-| `VITO_ALLOWED_MODELS` | No | Comma-separated allowlist. Default: `openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b,llama-3.3-70b-versatile`. |
+| `VITO_ALLOWED_MODELS` | No | Comma-separated allowlist. Default: `openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b`. |
 
 Apply to Production and Preview.
 

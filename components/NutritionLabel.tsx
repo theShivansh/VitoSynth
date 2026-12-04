@@ -35,12 +35,12 @@ export const NutritionLabel: React.FC<{ macros: MacroNutrients }> = ({ macros })
         <span>1 Meal/Portion</span>
       </div>
       
-      <div className="flex justify-between items-end border-b-4 border-black py-3">
-        <div className="font-bold text-base">
+      <div className="flex flex-wrap justify-between items-end gap-x-2 border-b-4 border-black py-3">
+        <div className="min-w-0 font-bold text-base">
           Amount Per Serving
-          <div className="text-5xl font-black tracking-tight mt-1">Calories</div>
+          <div className="text-4xl lg:text-3xl xl:text-5xl font-black tracking-tight mt-1">Calories</div>
         </div>
-        <div className="text-5xl font-black tracking-tight">{formatVal(macros.calories)}</div>
+        <div className="text-4xl lg:text-3xl xl:text-5xl font-black tracking-tight">{formatVal(macros.calories)}</div>
       </div>
       
       <div className="text-right text-xs font-bold pt-1 pb-1 border-b border-black">% Daily Value*</div>

@@ -32,7 +32,8 @@
 - **New look: "Plasma".** Oxblood background, plasma-straw accent, insulin cobalt, bedside-monitor numerals (Big Shoulders) with Instrument Sans for text. Fonts are self-hosted.
 - **Mobile navigation.** v3 hid the nav below 768 px; v4 adds a bottom tab bar and puts the meal input first on phones.
 - **Fixes.** SVG `r="undefined"` errors from the organ visualiser, dead Gemini service removed, accessible labels on the meal input and coach chat.
-- **Tests.** 11 unit tests (proxy + story logic) and a 20-check Chrome walkthrough with axe.
+- **Tests.** 11 unit tests (proxy + story logic), a 20-check Chrome walkthrough with axe, and a device matrix (`scripts/compat.mjs`: 10 phones/tablets/desktops, WebGL on and off).
+- **Free-tier models only.** The proxy allows `openai/gpt-oss-120b`, `openai/gpt-oss-20b` and `qwen/qwen3.8-27b`; retired Llama models are gone from the allowlist.
 
 | Prediction gate | Peak beat | Mobile |
 |---|---|---|

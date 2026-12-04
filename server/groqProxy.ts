@@ -8,7 +8,7 @@ const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 // Only the models the app actually uses can be called through this endpoint.
 export const ALLOWED_MODELS = new Set(
-  (process.env.VITO_ALLOWED_MODELS ?? "openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b,llama-3.3-70b-versatile")
+  (process.env.VITO_ALLOWED_MODELS ?? "openai/gpt-oss-120b,openai/gpt-oss-20b,qwen/qwen3.8-27b")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean),

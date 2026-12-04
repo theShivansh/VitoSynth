@@ -195,26 +195,26 @@ export const FoodLogDashboard: React.FC<FoodLogDashboardProps> = ({ logs, onAddL
                  )}
             </div>
             <div className="flex gap-2">
-                 <div className="relative flex-1">
+                 <div className="relative min-w-0 flex-1">
                     <div className="absolute left-2 top-2 pointer-events-none">
                         <Calendar className="w-4 h-4 text-zinc-500" />
                     </div>
                     <input 
-                        type="date" 
+                        type="date" aria-label="From date"
                         value={filterDateStart}
                         onChange={e => setFilterDateStart(e.target.value)}
-                        className="w-full bg-black/20 border border-white/10 rounded-lg pl-8 pr-2 py-2 text-xs text-zinc-300 focus:border-primary focus:outline-none"
+                        className="w-full min-w-0 bg-black/20 border border-white/10 rounded-lg pl-8 pr-2 py-2 text-xs text-zinc-300 focus:border-primary focus:outline-none"
                     />
                  </div>
-                 <div className="relative flex-1">
+                 <div className="relative min-w-0 flex-1">
                      <div className="absolute left-2 top-2 pointer-events-none">
                         <Calendar className="w-4 h-4 text-zinc-500" />
                     </div>
                     <input 
-                        type="date" 
+                        type="date" aria-label="To date"
                         value={filterDateEnd}
                         onChange={e => setFilterDateEnd(e.target.value)}
-                        className="w-full bg-black/20 border border-white/10 rounded-lg pl-8 pr-2 py-2 text-xs text-zinc-300 focus:border-primary focus:outline-none"
+                        className="w-full min-w-0 bg-black/20 border border-white/10 rounded-lg pl-8 pr-2 py-2 text-xs text-zinc-300 focus:border-primary focus:outline-none"
                     />
                  </div>
             </div>
