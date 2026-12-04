@@ -21,7 +21,7 @@ const BacteriaSwarm: React.FC<{ cx: number; cy: number; trend: 'improving' | 'de
         }))
     );
 
-    const color = trend === 'improving' ? '#00F5E1' : trend === 'deteriorating' ? '#ef4444' : '#9CA3AF';
+    const color = trend === 'improving' ? '#F2D98A' : trend === 'deteriorating' ? '#ef4444' : '#9CA3AF';
 
     return (
         <g className="pointer-events-none">
@@ -131,9 +131,10 @@ const OrganNode: React.FC<{
         fill={isActive ? `${color}30` : "rgba(0,0,0,0.6)"}
         stroke={color}
         strokeWidth="2"
-        style={{ filter: `drop-shadow(0 0 10px ${color}60)` }}
+        style={{ filter: `drop-shadow(0 0 10px ${color}60)`, transformBox: 'fill-box', transformOrigin: 'center' }}
+        // Breathe with scale: animating the SVG r attribute made framer-motion emit r="undefined".
         animate={{ 
-            r: [24, 25, 24],
+            scale: [1, 1.04, 1],
             strokeOpacity: [0.8, 1, 0.8],
         }}
         transition={{ 
@@ -330,7 +331,7 @@ export const OrganVisualizer: React.FC<OrganVisualizerProps> = ({ stress, microb
   const [activeOrgan, setActiveOrgan] = useState<string | null>(null);
   
   const getColor = (val: number) => {
-    if (val <= 3) return "#00F5E1"; // Low (0-3): Cyan
+    if (val <= 3) return "#F2D98A"; // Low (0-3): Cyan
     if (val <= 6) return "#facc15"; // Moderate (4-6): Yellow
     return "#ef4444"; // High (7-10): Deep Red
   };
@@ -338,7 +339,7 @@ export const OrganVisualizer: React.FC<OrganVisualizerProps> = ({ stress, microb
   const getGutColor = () => {
     if (!microbiome) return getColor(stress.gut);
     if (microbiome.overallTrend === 'deteriorating') return '#ef4444';
-    if (microbiome.overallTrend === 'improving') return '#00F5E1';
+    if (microbiome.overallTrend === 'improving') return '#F2D98A';
     return getColor(stress.gut);
   };
 

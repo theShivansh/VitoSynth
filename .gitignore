@@ -25,3 +25,9 @@ dist-ssr
 
 # PDF reference documents
 *.pdf
+
+# v4
+.env
+.env.local
+.env.*.local
+e2e-shots/

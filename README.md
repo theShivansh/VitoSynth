@@ -24,6 +24,20 @@
 
 ---
 
+## v4 (Dec 2026): what's new
+
+- **Your API key is no longer in the browser.** v3 shipped `VITE_GROQ_API_KEY` inside the JavaScript bundle, where anyone could read it. v4 calls `/api/groq`, a Vercel Function that holds `GROQ_API_KEY` server-side, allows only the app's models, caps request size and rate-limits each visitor.
+- **Meal Story.** After a simulation, *Watch the next 3 hours* opens a scroll-told timeline. Scrolling moves the clock from 0 to 180 minutes: a WebGL bloodstream thickens with glucose and fills with insulin, monitor-style readouts follow, and a rail shows the minute you're at, the organ doing the work and the next beat.
+- **Predict the peak first.** The story stays locked until you guess the glucose peak range; the peak beat tells you whether you called it.
+- **New look: "Plasma".** Oxblood background, plasma-straw accent, insulin cobalt, bedside-monitor numerals (Big Shoulders) with Instrument Sans for text. Fonts are self-hosted.
+- **Mobile navigation.** v3 hid the nav below 768 px; v4 adds a bottom tab bar and puts the meal input first on phones.
+- **Fixes.** SVG `r="undefined"` errors from the organ visualiser, dead Gemini service removed, accessible labels on the meal input and coach chat.
+- **Tests.** 11 unit tests (proxy + story logic) and a 20-check Chrome walkthrough with axe.
+
+| Prediction gate | Peak beat | Mobile |
+|---|---|---|
+| ![Gate](docs/screenshots/v-story-gate.png) | ![Peak](docs/screenshots/v-story-peak.png) | ![Mobile](docs/screenshots/v-mobile.png) |
+
 ## 🧬 What is VitoSynth AI?
 
 VitoSynth is a **precision health platform** that creates a real-time **Metabolic Digital Twin** of your body. Powered by **Llama 4 Maverick** (multimodal) and **Llama 3.3 70B** via Groq's ultra-low-latency inference, it simulates the complete physiological cascade triggered by any meal — in seconds, without any clinical hardware.
@@ -418,10 +432,10 @@ cd VitoSynth
 # Install dependencies
 npm install
 
-# Set up environment variables
+# Set up environment variables (server-side; never prefixed with VITE_)
 cp .env.example .env.local
 # Edit .env.local and add your Groq API key:
-# VITE_GROQ_API_KEY=gsk_your_key_here
+# GROQ_API_KEY=gsk_your_key_here
 
 # Start development server
 npm run dev
@@ -432,7 +446,9 @@ npm run dev
 
 ```bash
 npm run build    # TypeScript check + Vite bundle
-npm run preview  # Preview production bundle locally
+npm run preview  # Preview production bundle locally (serves /api/groq too)
+npm test         # unit tests
+BASE=http://localhost:4173 npm run e2e   # Chrome walkthrough (needs Chrome)
 ```
 
 ---
@@ -441,7 +457,7 @@ npm run preview  # Preview production bundle locally
 
 ### One-Click Vercel Deployment
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/theShivansh/VitoSynth&env=VITE_GROQ_API_KEY&envDescription=Get+your+Groq+API+key+at+console.groq.com)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/theShivansh/VitoSynth&env=GROQ_API_KEY&envDescription=Get+your+Groq+API+key+at+console.groq.com)
 
 ### Manual Vercel Deployment
 
@@ -449,14 +465,17 @@ npm run preview  # Preview production bundle locally
 npm install -g vercel
 vercel login
 vercel --prod
-# Add VITE_GROQ_API_KEY in Vercel dashboard → Project Settings → Environment Variables
+# Add GROQ_API_KEY in Vercel dashboard → Project Settings → Environment Variables
 ```
 
 ### Environment Variables
 
 | Variable | Required | Description |
 |---|---|---|
-| `VITE_GROQ_API_KEY` | ✅ Yes | Groq API key from [console.groq.com/keys](https://console.groq.com/keys) |
+| `GROQ_API_KEY` | ✅ Yes | Groq API key from [console.groq.com/keys](https://console.groq.com/keys). Read only by `api/groq.ts`; never exposed to the browser. |
+| `VITO_ALLOWED_MODELS` | No | Comma-separated model allowlist for the proxy. |
+
+Full steps: [DEPLOY.md](DEPLOY.md).
 
 ---
 

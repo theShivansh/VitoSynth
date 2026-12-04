@@ -27,30 +27,30 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, EBSta
         <div style={{
           minHeight: '100vh', display: 'flex', flexDirection: 'column',
           alignItems: 'center', justifyContent: 'center',
-          background: '#020203', color: '#F3F4F6', fontFamily: 'Inter, sans-serif',
+          background: '#12070C', color: '#F3F4F6', fontFamily: 'Inter, sans-serif',
           padding: '2rem', textAlign: 'center'
         }}>
           <div style={{
-            border: '1px solid rgba(0,245,225,0.2)', borderRadius: '16px',
+            border: '1px solid rgba(242,217,138,0.2)', borderRadius: '16px',
             padding: '2rem', maxWidth: '480px',
             background: 'rgba(20,20,24,0.6)', backdropFilter: 'blur(20px)'
           }}>
             <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>⚠️</div>
-            <h1 style={{ color: '#00F5E1', fontSize: '1.2rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+            <h1 style={{ color: '#F2D98A', fontSize: '1.2rem', fontWeight: 700, marginBottom: '0.5rem' }}>
               VitoSynth failed to start
             </h1>
             <p style={{ color: '#9CA3AF', fontSize: '0.85rem', lineHeight: 1.6, marginBottom: '1rem' }}>
               {this.state.error?.message || 'An unexpected error occurred.'}
             </p>
             <p style={{ color: '#52525b', fontSize: '0.75rem' }}>
-              If this says "GROQ_API_KEY" — set <code style={{ color: '#A78BFA' }}>VITE_GROQ_API_KEY</code> in
-              Vercel → Settings → Environment Variables, then redeploy.
+              If the AI features are failing, check that GROQ_API_KEY is set in
+              Vercel → Settings → Environment Variables (server-side, no VITE_ prefix), then redeploy.
             </p>
             <button
               onClick={() => window.location.reload()}
               style={{
                 marginTop: '1.5rem', padding: '0.6rem 1.5rem',
-                background: '#00F5E1', color: '#000', border: 'none',
+                background: '#F2D98A', color: '#000', border: 'none',
                 borderRadius: '99px', fontWeight: 700, cursor: 'pointer', fontSize: '0.85rem'
               }}
             >

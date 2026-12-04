@@ -39,8 +39,8 @@ export const MetabolicCharts: React.FC<MetabolicChartsProps> = ({ data }) => {
             <LineChart data={processedData}>
               <defs>
                  <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#00F5E1" />
-                    <stop offset="100%" stopColor="#00A8B5" />
+                    <stop offset="0%" stopColor="#F2D98A" />
+                    <stop offset="100%" stopColor="#C9A44E" />
                  </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
@@ -48,18 +48,18 @@ export const MetabolicCharts: React.FC<MetabolicChartsProps> = ({ data }) => {
               <YAxis stroke="#52525b" fontSize={10} domain={[60, 'auto']} axisLine={false} tickLine={false} dx={-10} />
               <Tooltip 
                 contentStyle={{ backgroundColor: 'rgba(20, 20, 24, 0.8)', backdropFilter: 'blur(10px)', borderColor: 'rgba(255,255,255,0.1)', color: '#fff', borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.5)' }}
-                itemStyle={{ color: '#00F5E1', fontWeight: 600, fontSize: '12px' }}
+                itemStyle={{ color: '#F2D98A', fontWeight: 600, fontSize: '12px' }}
                 cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }}
               />
               <ReferenceLine 
                 y={140} 
-                label={{ position: 'right', value: 'Spike Risk', fill: '#FF2E63', fontSize: 10, fontWeight: 'bold', dy: -10 }} 
-                stroke="#FF2E63" 
+                label={{ position: 'right', value: 'Spike Risk', fill: '#FF4D5E', fontSize: 10, fontWeight: 'bold', dy: -10 }} 
+                stroke="#FF4D5E" 
                 strokeDasharray="4 2" 
                 strokeWidth={2}
                 strokeOpacity={0.8} 
               />
-              <Line type="monotone" dataKey="glucose" stroke="url(#lineGradient)" strokeWidth={3} dot={{ fill: '#050505', stroke: '#00F5E1', strokeWidth: 2, r: 4 }} activeDot={{ r: 6, fill: '#00F5E1', stroke: 'rgba(0, 245, 225, 0.4)', strokeWidth: 6 }} />
+              <Line type="monotone" dataKey="glucose" stroke="url(#lineGradient)" strokeWidth={3} dot={{ fill: '#12070C', stroke: '#F2D98A', strokeWidth: 2, r: 4 }} activeDot={{ r: 6, fill: '#F2D98A', stroke: 'rgba(242,217,138, 0.4)', strokeWidth: 6 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -82,8 +82,8 @@ export const MetabolicCharts: React.FC<MetabolicChartsProps> = ({ data }) => {
             <AreaChart data={processedData}>
               <defs>
                 <linearGradient id="insulinGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#A78BFA" stopOpacity={0.6}/> 
-                  <stop offset="100%" stopColor="#A78BFA" stopOpacity={0.1}/> 
+                  <stop offset="0%" stopColor="#8FA2FF" stopOpacity={0.6}/> 
+                  <stop offset="100%" stopColor="#8FA2FF" stopOpacity={0.1}/> 
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
@@ -91,7 +91,7 @@ export const MetabolicCharts: React.FC<MetabolicChartsProps> = ({ data }) => {
               <YAxis stroke="#52525b" fontSize={10} axisLine={false} tickLine={false} dx={-10} />
               <Tooltip 
                 contentStyle={{ backgroundColor: 'rgba(20, 20, 24, 0.8)', backdropFilter: 'blur(10px)', borderColor: 'rgba(255,255,255,0.1)', color: '#fff', borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.5)' }}
-                itemStyle={{ color: '#A78BFA', fontWeight: 600, fontSize: '12px' }}
+                itemStyle={{ color: '#8FA2FF', fontWeight: 600, fontSize: '12px' }}
                 cursor={{ stroke: 'rgba(255,255,255,0.1)', strokeWidth: 1 }}
               />
               <ReferenceLine 
@@ -100,7 +100,7 @@ export const MetabolicCharts: React.FC<MetabolicChartsProps> = ({ data }) => {
                 strokeDasharray="3 3" 
                 label={{ value: "Fat Storage Threshold", fill: "rgba(255,255,255,0.4)", fontSize: 9, position: 'insideTopRight' }} 
               />
-              <Area type="monotone" dataKey="insulin" stroke="#A78BFA" strokeWidth={3} fill="url(#insulinGradient)" activeDot={{ r: 6, fill: '#A78BFA', stroke: 'rgba(167, 139, 250, 0.4)', strokeWidth: 6 }} />
+              <Area type="monotone" dataKey="insulin" stroke="#8FA2FF" strokeWidth={3} fill="url(#insulinGradient)" activeDot={{ r: 6, fill: '#8FA2FF', stroke: 'rgba(167, 139, 250, 0.4)', strokeWidth: 6 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>

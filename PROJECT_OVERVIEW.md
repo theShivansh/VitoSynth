@@ -73,7 +73,7 @@ cd VitoSynth
 npm install
 
 # 2. Add your Groq API Key
-echo "VITE_GROQ_API_KEY=gsk_your_key_here" > .env.local
+echo "GROQ_API_KEY=gsk_your_key_here" > .env.local
 
 # 3. Spin up local server
 npm run dev

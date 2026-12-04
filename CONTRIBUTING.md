@@ -9,7 +9,7 @@ git clone https://github.com/theShivansh/VitoSynth.git
 cd VitoSynth
 npm install
 cp .env.example .env.local
-# Add VITE_GROQ_API_KEY=gsk_...
+# Add GROQ_API_KEY=gsk_...
 npm run dev
 ```
 

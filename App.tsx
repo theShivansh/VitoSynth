@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { SimulationResult, SimulationStatus, TimePoint, UserProfile, FoodLogEntry, Recipe, FastingData } from './types';
-import { analyzeAndSimulate, getCoachResponse, startLiveSession, stopLiveSession, calculateFastingStatus } from './services/groqService';
+import { analyzeAndSimulate, getCoachResponse, startLiveSession, stopLiveSession, calculateFastingStatus, isAiConfigured } from './services/groqService';
+import { MealStory } from './components/MealStory';
+import { Bloodstream } from './components/Bloodstream';
 import { OrganVisualizer } from './components/OrganVisualizer';
 import { MetabolicCharts } from './components/MetabolicCharts';
 import { NutritionLabel } from './components/NutritionLabel';
@@ -73,6 +75,9 @@ const App: React.FC = () => {
   const [liveVolume, setLiveVolume] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [storyOpen, setStoryOpen] = useState(false);
+  const [aiReady, setAiReady] = useState<boolean | null>(null);
+  useEffect(() => { isAiConfigured().then(setAiReady); }, []);
 
   // Clean up live session on unmount
   useEffect(() => {
@@ -329,75 +334,62 @@ const App: React.FC = () => {
       return Math.max(...res.timeline.map(t => t.insulin));
   };
 
-  const isApiKeyMissing = !import.meta.env.VITE_GROQ_API_KEY;
+  const peakPoint = result?.timeline?.length ? result.timeline.reduce((m, p) => (p.glucose > m.glucose ? p : m), result.timeline[0]) : null;
+  const EXAMPLES = ['Masala dosa with coconut chutney', 'Paneer butter masala with 2 butter naan', 'Overnight oats with banana and almonds', 'Chicken biryani and a Coke'];
+  const NAV: { id: typeof activeView; label: string; Icon: React.FC<{ className?: string }> }[] = [
+    { id: 'dashboard', label: 'Simulator', Icon: Brain },
+    { id: 'fasting', label: 'Fasting', Icon: Timer },
+    { id: 'foodlog', label: 'Log', Icon: Utensils },
+    { id: 'planner', label: 'Plan', Icon: BookOpen },
+    { id: 'chef', label: 'Chef', Icon: ChefHat },
+    { id: 'profile', label: 'Profile', Icon: UserCircle },
+  ];
 
   return (
     <div className="min-h-screen text-zinc-100 flex flex-col font-sans selection:bg-primary/30 selection:text-white">
-      {/* ── API Key Warning Banner ── */}
-      {isApiKeyMissing && (
-        <div style={{position:'fixed',top:0,left:0,right:0,zIndex:200,background:'rgba(244,63,94,0.92)',backdropFilter:'blur(8px)',color:'#fff',textAlign:'center',padding:'8px 16px',fontSize:'12px',fontWeight:600,display:'flex',alignItems:'center',justifyContent:'center',gap:'8px'}}>
-          <span>⚠️ VITE_GROQ_API_KEY is not set — AI features disabled.</span>
-          <span>Add it in Vercel → Project → Settings → Environment Variables, then redeploy.</span>
+      <a href="#main" className="sr-only-focusable fixed left-3 top-3 z-[300] rounded bg-primary px-3 py-2 text-black">Skip to content</a>
+      {/* ── Server status: the key now lives on the server ── */}
+      {aiReady === false && (
+        <div role="status" className="fixed inset-x-0 top-0 z-[200] flex flex-wrap items-center justify-center gap-x-2 bg-accent/95 px-4 py-2 text-center text-xs font-semibold text-white">
+          <span>AI is not connected on this deployment.</span>
+          <span>Add GROQ_API_KEY in Vercel → Settings → Environment Variables, then redeploy.</span>
         </div>
       )}
 
       {/* Navbar */}
-      <header className="fixed top-6 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
-        <div className="glass-panel rounded-full px-2 py-2 flex items-center gap-4 pointer-events-auto shadow-2xl shadow-black/50">
-          <div className="flex items-center gap-3 pl-4 pr-2">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-primaryDark flex items-center justify-center shadow-lg shadow-primary/20">
-              <Activity className="w-4 h-4 text-black" />
-            </div>
-            <h1 className="text-lg font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-zinc-400 hidden md:block">
-              VitoSynth <span className="text-primary font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 ml-1">v3.0</span>
-            </h1>
+      <header className="fixed top-5 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
+        <div className="glass-panel pointer-events-auto flex items-center gap-3 rounded-full bg-[#1a0b12]/80 px-2 py-2 backdrop-blur-xl">
+          <div className="flex items-center gap-2.5 pl-3 pr-1">
+            <svg width="28" height="18" viewBox="0 0 56 36" aria-hidden className="text-primary"><path d="M2 20h12l5-14 8 24 6-18 4 8h17" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <span className="readout text-2xl tracking-wide text-zinc-50">VitoSynth</span>
           </div>
-          
-          {/* Navigation Tabs */}
-          <nav className="flex items-center gap-1 bg-black/20 rounded-full p-1 border border-white/5 hidden md:flex">
-            <button 
-              onClick={() => setActiveView('dashboard')}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${activeView === 'dashboard' ? 'bg-white text-black shadow-lg' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
-            >
-              <Brain className="w-4 h-4" /> Simulator
-            </button>
-             <button 
-               onClick={() => setActiveView('fasting')}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${activeView === 'fasting' ? 'bg-white text-black shadow-lg' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
-            >
-              <Timer className="w-4 h-4" /> Fasting
-            </button>
-            <button 
-               onClick={() => setActiveView('foodlog')}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${activeView === 'foodlog' ? 'bg-white text-black shadow-lg' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
-            >
-              <Utensils className="w-4 h-4" /> Log
-            </button>
-            <button 
-               onClick={() => setActiveView('planner')}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${activeView === 'planner' ? 'bg-white text-black shadow-lg' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
-            >
-              <BookOpen className="w-4 h-4" /> Plan
-            </button>
-            <button 
-               onClick={() => setActiveView('chef')}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${activeView === 'chef' ? 'bg-white text-black shadow-lg' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
-            >
-              <ChefHat className="w-4 h-4" /> Chef
-            </button>
-            <button 
-               onClick={() => setActiveView('profile')}
-              className={`px-5 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2 ${activeView === 'profile' ? 'bg-white text-black shadow-lg' : 'text-zinc-400 hover:text-white hover:bg-white/5'}`}
-            >
-              <UserCircle className="w-4 h-4" /> Profile
-            </button>
+          <nav aria-label="Main" className="hidden items-center gap-1 rounded-full border border-white/5 bg-black/30 p-1 md:flex">
+            {NAV.map(({ id, label, Icon }) => (
+              <button key={id} onClick={() => setActiveView(id)} aria-current={activeView === id ? 'page' : undefined}
+                className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${activeView === id ? 'bg-primary text-black' : 'text-zinc-400 hover:bg-white/5 hover:text-white'}`}>
+                <Icon className="h-4 w-4" /> {label}
+              </button>
+            ))}
           </nav>
-
         </div>
       </header>
 
+      {/* Mobile tab bar — the old build had no navigation below 768px */}
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 border-t border-white/10 bg-[#140a0f]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+        {NAV.map(({ id, label, Icon }) => (
+          <button key={id} onClick={() => setActiveView(id)} aria-current={activeView === id ? 'page' : undefined}
+            className={`flex flex-col items-center gap-1 py-2.5 text-[11px] ${activeView === id ? 'text-primary' : 'text-zinc-400'}`}>
+            <Icon className="h-5 w-5" />{label}
+          </button>
+        ))}
+      </nav>
+
+      {storyOpen && result && (
+        <MealStory result={result} onClose={() => setStoryOpen(false)} onLog={() => { setStoryOpen(false); handleLogMeal(); }} />
+      )}
+
       {/* Main Content Area */}
-      <main className="flex-1 pt-28 pb-12 px-6 max-w-[1600px] mx-auto w-full">
+      <main id="main" className="flex-1 pt-28 pb-28 md:pb-12 px-4 md:px-6 max-w-[1600px] mx-auto w-full">
         
         {activeView === 'profile' && (
            <HealthProfileManager profile={userProfile} onUpdate={setUserProfile} />
@@ -547,19 +539,36 @@ const App: React.FC = () => {
               )}
             </div>
 
-            {/* Center Column: Data & Input (5 cols) */}
-            <div className="lg:col-span-5 flex flex-col gap-6">
+            {/* Center Column: Data & Input (5 cols) — first on phones, where the meal input is the main task */}
+            <div className="order-first lg:order-none lg:col-span-5 flex flex-col gap-6">
               
               {/* Input Area */}
               <section className="glass-panel rounded-3xl p-1 shadow-2xl">
                 <div className="bg-black/20 rounded-[22px] p-5 flex flex-col gap-4">
-                    
-                    <textarea 
+                    {/* Live vessel: resting flow before a meal, the predicted peak after one */}
+                    <div className="relative -mx-5 -mt-5 h-32 overflow-hidden rounded-t-[22px] border-b border-white/5">
+                      <Bloodstream
+                        state={peakPoint ? { glucose: peakPoint.glucose, insulin: peakPoint.insulin, energy: peakPoint.energy } : { glucose: 88, insulin: 6, energy: 75 }}
+                        label={peakPoint ? `Predicted peak: glucose ${Math.round(peakPoint.glucose)} mg/dL at ${peakPoint.minute} minutes` : 'Resting bloodstream before a meal'}
+                      />
+                      <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs text-zinc-200 backdrop-blur">
+                        {peakPoint ? <>Peak in {peakPoint.minute} min: <span className="readout text-xl text-primary">{Math.round(peakPoint.glucose)}</span> mg/dL</> : 'Your bloodstream, resting'}
+                      </div>
+                    </div>
+                    <label htmlFor="meal-input" className="sr-only">Describe a meal</label>
+                    <textarea id="meal-input" 
                         value={inputText}
                         onChange={(e) => setInputText(e.target.value)}
                         placeholder={uploadedImage ? "Add context to your image..." : "Describe a meal, or upload a photo of food, nutrition labels, or barcodes..."}
                         className="w-full bg-transparent border-none focus:ring-0 text-lg resize-none placeholder:text-zinc-600 h-24 font-light"
                     />
+                    {!result && !inputText && !uploadedImage && (
+                      <div className="flex flex-wrap gap-2" aria-label="Example meals">
+                        {EXAMPLES.map((ex) => (
+                          <button key={ex} onClick={() => setInputText(ex)} className="glass-button rounded-full px-3 py-1.5 text-xs text-zinc-300">{ex}</button>
+                        ))}
+                      </div>
+                    )}
 
                     <div className="flex items-center justify-between border-t border-white/10 pt-4">
                         <div className="flex gap-2">
@@ -582,7 +591,7 @@ const App: React.FC = () => {
                         <button 
                             onClick={handleTextSubmit}
                             disabled={(!inputText && !uploadedImage) || status === SimulationStatus.SIMULATING || status === SimulationStatus.ANALYZING}
-                            className="px-6 py-2 rounded-full bg-primary hover:bg-primaryDark text-black font-bold flex items-center gap-2 shadow-[0_0_20px_rgba(0,245,225,0.3)] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none hover:scale-105 active:scale-95"
+                            className="px-6 py-2 rounded-full bg-primary hover:bg-primaryDark text-black font-bold flex items-center gap-2 shadow-[0_0_20px_rgba(242,217,138,0.3)] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none hover:scale-105 active:scale-95"
                         >
                             {status === SimulationStatus.SIMULATING || status === SimulationStatus.ANALYZING ? 'Processing...' : (
                                 <>Simulate <Play className="w-4 h-4 fill-current" /></>
@@ -603,7 +612,7 @@ const App: React.FC = () => {
                     </button>
                     <button 
                         onClick={() => setViewMode('whatif')}
-                        className={`px-5 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-2 ${viewMode === 'whatif' ? 'bg-primary text-black shadow-[0_0_15px_rgba(0,245,225,0.3)]' : 'text-zinc-500 hover:text-white hover:bg-white/5'}`}
+                        className={`px-5 py-2 rounded-full text-sm font-bold transition-all flex items-center gap-2 ${viewMode === 'whatif' ? 'bg-primary text-black shadow-[0_0_15px_rgba(242,217,138,0.3)]' : 'text-zinc-500 hover:text-white hover:bg-white/5'}`}
                     >
                       <FlaskConical className="w-4 h-4" /> What-If Lab
                     </button>
@@ -622,6 +631,16 @@ const App: React.FC = () => {
                     </div>
                 )}
               </section>
+
+              {result && (
+                <button onClick={() => setStoryOpen(true)} className="group flex w-full items-center justify-between rounded-2xl bg-primary px-6 py-4 text-left text-black transition hover:bg-primaryDark">
+                  <span>
+                    <span className="block text-lg font-semibold">Watch the next 3 hours</span>
+                    <span className="block text-sm opacity-75">Scroll through what {result.foodName} does to your blood, minute by minute</span>
+                  </span>
+                  <Play className="h-6 w-6 fill-current transition group-hover:translate-x-1" />
+                </button>
+              )}
 
               {/* Decision Actions */}
               {result && (
@@ -721,13 +740,15 @@ const App: React.FC = () => {
                 )}
 
                 {/* AI Coach Chat & Live Voice */}
-                <div className={`fixed bottom-6 right-6 w-96 glass-panel rounded-3xl shadow-2xl overflow-hidden flex flex-col transition-all duration-500 cubic-bezier(0.23, 1, 0.32, 1) ${chatOpen ? 'h-[600px]' : 'h-16 hover:translate-y-[-4px]'} z-50`}>
+                <div className={`fixed bottom-20 right-4 ${chatOpen ? 'w-[calc(100vw-2rem)]' : 'w-60'} md:bottom-6 md:right-6 md:w-96 bg-[#1a0b12]/95 backdrop-blur-xl glass-panel rounded-3xl shadow-2xl overflow-hidden flex flex-col transition-all duration-500 cubic-bezier(0.23, 1, 0.32, 1) ${chatOpen ? 'h-[600px]' : 'h-16 hover:translate-y-[-4px]'} z-50`}>
                     <div 
                         className="h-16 flex items-center justify-between px-6 cursor-pointer hover:bg-white/5 transition-colors"
                         onClick={() => setChatOpen(!chatOpen)}
+                        role="button" tabIndex={0} aria-expanded={chatOpen}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setChatOpen(!chatOpen); } }}
                     >
                         <div className="flex items-center gap-3">
-                            <div className={`w-2.5 h-2.5 rounded-full ${isLive ? 'bg-rose-500 shadow-[0_0_10px_#f43f5e]' : 'bg-primary shadow-[0_0_10px_#00F5E1]'} animate-pulse`} />
+                            <div className={`w-2.5 h-2.5 rounded-full ${isLive ? 'bg-rose-500 shadow-[0_0_10px_#f43f5e]' : 'bg-primary shadow-[0_0_10px_#F2D98A]'} animate-pulse`} />
                             <span className="font-bold text-sm tracking-tight text-white">VitoSynth Coach {isLive ? '(LIVE)' : ''}</span>
                         </div>
                         {chatOpen ? <ChevronRight className="w-5 h-5 rotate-90 text-zinc-400" /> : <MessageSquare className="w-5 h-5 text-zinc-400" />}
@@ -738,7 +759,7 @@ const App: React.FC = () => {
                             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-black/20">
                                 {chatMessages.map((msg, i) => (
                                     <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-in slide-in-from-bottom-2 fade-in duration-300`}>
-                                        <div className={`max-w-[85%] p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'user' ? 'bg-primary text-black font-medium rounded-br-sm shadow-[0_0_15px_rgba(0,245,225,0.2)]' : 'bg-white/10 text-zinc-100 rounded-bl-sm border border-white/5'}`}>
+                                        <div className={`max-w-[85%] p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'user' ? 'bg-primary text-black font-medium rounded-br-sm shadow-[0_0_15px_rgba(242,217,138,0.2)]' : 'bg-white/10 text-zinc-100 rounded-bl-sm border border-white/5'}`}>
                                             {msg.text}
                                         </div>
                                     </div>
@@ -749,10 +770,10 @@ const App: React.FC = () => {
                                 <input 
                                     value={userQuery}
                                     onChange={e => setUserQuery(e.target.value)}
-                                    placeholder="Ask AI..."
+                                    placeholder="Ask about this meal…" aria-label="Ask the coach"
                                     className="flex-1 glass-input rounded-xl px-4 py-3 text-sm text-white placeholder:text-zinc-500"
                                 />
-                                <button type="submit" className="p-3 rounded-xl bg-primary hover:bg-primaryDark text-black transition-all hover:scale-105 shadow-[0_0_10px_rgba(0,245,225,0.2)]">
+                                <button type="submit" aria-label="Send" className="p-3 rounded-xl bg-primary hover:bg-primaryDark text-black transition-all hover:scale-105 shadow-[0_0_10px_rgba(242,217,138,0.2)]">
                                     <Send className="w-4 h-4" />
                                 </button>
                             </form>

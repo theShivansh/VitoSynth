@@ -1,4 +1,4 @@
-import Groq from "groq-sdk";
+import type Groq from "groq-sdk";
 import {
   SimulationResult,
   Scenario,
@@ -15,14 +15,53 @@ import {
 } from "../types";
 
 // ─── Client Setup ──────────────────────────────────────────────────────────────
-// IMPORTANT: Groq SDK throws if apiKey is empty/falsy at init time.
-// We use a placeholder so the module loads safely even when key is missing.
-// If VITE_GROQ_API_KEY is not set in Vercel, API calls return 401 (caught by try/catch).
-// Set VITE_GROQ_API_KEY in: Vercel Dashboard → Project → Settings → Environment Variables
-const groq = new Groq({
-  apiKey: import.meta.env.VITE_GROQ_API_KEY || 'set-VITE_GROQ_API_KEY-in-vercel',
-  dangerouslyAllowBrowser: true, // Required for client-side usage
-});
+// v4: the Groq key lives on the server only (GROQ_API_KEY). The browser calls
+// /api/groq, a Vercel Function that validates the request and forwards it.
+// This shim keeps the groq-sdk call shape so the rest of this file is unchanged.
+type CompletionArgs = {
+  model: string;
+  messages: Groq.Chat.ChatCompletionMessageParam[];
+  temperature?: number;
+  max_tokens?: number;
+  response_format?: { type: "json_object" | "text" };
+};
+type Completion = { choices: { message?: { content?: string | null } }[] };
+
+class ProxyError extends Error {
+  constructor(public status: number, message: string, public error?: { code?: string }) {
+    super(message);
+  }
+}
+
+const groq = {
+  chat: {
+    completions: {
+      async create(args: CompletionArgs): Promise<Completion> {
+        const res = await fetch("/api/groq", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(args),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const err = (data as { error?: { message?: string; code?: string } }).error;
+          throw new ProxyError(res.status, `${res.status} ${err?.message ?? "Request failed"}`, err);
+        }
+        return data as Completion;
+      },
+    },
+  },
+};
+
+/** True when the server has a Groq key. Cached for the session. */
+let statusPromise: Promise<boolean> | null = null;
+export const isAiConfigured = (): Promise<boolean> => {
+  statusPromise ??= fetch("/api/groq")
+    .then((r) => r.json())
+    .then((d) => Boolean(d.configured))
+    .catch(() => false);
+  return statusPromise;
+};
 
 // Model constants
 const VISION_MODEL = "qwen/qwen3.8-27b";    // Multimodal: images + text (vision-capable) 
@@ -413,8 +452,8 @@ Respond in 1-2 sentences maximum. Be encouraging and scientifically accurate.`,
     console.error('[Coach]', e);
     const msg = String(e?.message ?? e?.status ?? '');
     // 401 = API key not set in Vercel environment variables
-    if (e?.status === 401 || msg.includes('401') || msg.includes('API key') || msg.includes('Invalid API')) {
-      return "⚠️ The Groq API key is not configured. Go to Vercel → Project Settings → Environment Variables and add VITE_GROQ_API_KEY, then redeploy.";
+    if (e?.status === 401 || e?.status === 503 || msg.includes('401') || msg.includes('API key') || msg.includes('Invalid API')) {
+      return "The AI coach is not connected yet. Add GROQ_API_KEY in Vercel → Settings → Environment Variables, then redeploy.";
     }
     return "I'm having trouble connecting right now. Please try again in a moment.";
   }

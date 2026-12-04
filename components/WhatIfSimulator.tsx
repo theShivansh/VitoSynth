@@ -252,7 +252,7 @@ const WhatIfSimulatorInner: React.FC<WhatIfSimulatorProps> = ({ currentMealName 
                          <button 
                             onClick={handleRunScenarios}
                             disabled={!effectiveMeal || loading}
-                            className="glass-button bg-primary/80 hover:bg-primary text-black px-8 py-3 rounded-full font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 mx-auto shadow-[0_0_20px_rgba(0,245,225,0.3)]"
+                            className="glass-button bg-primary/80 hover:bg-primary text-black px-8 py-3 rounded-full font-bold disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 mx-auto shadow-[0_0_20px_rgba(242,217,138,0.3)]"
                          >
                             {loading ? 'Simulating...' : 'Run Analysis'}
                          </button>
@@ -408,7 +408,7 @@ const WhatIfSimulatorInner: React.FC<WhatIfSimulatorProps> = ({ currentMealName 
                             <button 
                                 onClick={handleRunLifestyle}
                                 disabled={!habitInput || loading}
-                                className="glass-button bg-primary text-black px-5 py-3 rounded-xl font-bold disabled:opacity-50 shadow-[0_0_15px_rgba(0,245,225,0.2)]"
+                                className="glass-button bg-primary text-black px-5 py-3 rounded-xl font-bold disabled:opacity-50 shadow-[0_0_15px_rgba(242,217,138,0.2)]"
                             >
                                 {loading ? '...' : <ArrowRight className="w-5 h-5" />}
                             </button>
@@ -443,7 +443,7 @@ const WhatIfSimulatorInner: React.FC<WhatIfSimulatorProps> = ({ currentMealName 
                                     <ReferenceLine y={0} stroke="#52525b" />
                                     <Bar dataKey="weightChange" name="Weight Change (kg)" radius={[6, 6, 0, 0]}>
                                         {(Array.isArray(lifestyleResults) ? lifestyleResults : []).map((entry, index) => (
-                                            <Cell key={`cell-${index}`} fill={entry.weightChange > 0 ? '#FF2E63' : '#00F5E1'} />
+                                            <Cell key={`cell-${index}`} fill={entry.weightChange > 0 ? '#FF4D5E' : '#F2D98A'} />
                                         ))}
                                     </Bar>
                                 </BarChart>
