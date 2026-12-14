@@ -66,7 +66,7 @@ export const isAiConfigured = (): Promise<boolean> => {
 // Model constants
 const VISION_MODEL = "qwen/qwen3.8-27b";    // Multimodal: images + text (vision-capable) 
 const TEXT_MODEL   = "openai/gpt-oss-120b"; // All text reasoning 
-const FAST_MODEL   = "openai/gpt-oss-120b"; // Rate-limit fallback (text-only) 
+const FAST_MODEL   = "openai/gpt-oss-20b";  // Rate-limit fallback and coach: separate free-tier quota from TEXT_MODEL
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 const cleanJson = (text: string): string => {
@@ -126,7 +126,7 @@ const callGroq = async (
   }
 };
 
-/** Groq vision call — Llama-4 Maverick handles image_url content blocks */
+/** Groq vision call — VISION_MODEL handles image_url content blocks */
 const callGroqVision = async (
   systemPrompt: string,
   userText: string,
@@ -286,7 +286,7 @@ Input: "${input}"`;
   try {
     let phase1Text: string;
     if (isImage && imageData) {
-      // Multimodal: Llama-4 Maverick with image
+      // Multimodal: VISION_MODEL with image
       phase1Text = await callGroqVision(
         analysisSystemPrompt,
         analysisUserPrompt,

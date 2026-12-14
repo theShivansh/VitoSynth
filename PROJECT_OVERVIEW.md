@@ -3,7 +3,7 @@
 > **"Stop guessing. Start simulating."** VitoSynth AI is a state-of-the-art, client-side biological forecasting system that maps nutrition, DNA SNPs, microbiome trends, and chronotypes to a real-time digital twin.
 
 🚀 **Live App:** [vitosynth.vercel.app](https://vitosynth.vercel.app)  
-⚡ **API Partner:** [Groq Cloud (Llama 4 Maverick Multimodal)](https://console.groq.com)
+⚡ **API Partner:** [Groq Cloud (gpt-oss-120b, gpt-oss-20b, qwen3.8-27b vision)](https://console.groq.com)
 
 ---
 
@@ -11,7 +11,7 @@
 
 Most health trackers look backward (logging what you already ate). **VitoSynth AI looks forward.** 
 
-By modeling user metrics, circadian rhythms, microbiome state, and raw genomic DNA files (23andMe), VitoSynth runs **predictive biological simulations** using Groq's ultra-low-latency Llama-4 Maverick engine. It projects:
+By modeling user metrics, circadian rhythms, microbiome state, and raw genomic DNA files (23andMe), VitoSynth runs **predictive biological simulations** using free-tier models on Groq (gpt-oss and qwen3.8). It projects:
 - **8-Hour Glycemic Curve** (Glucose & Insulin curves via Recharts)
 - **Anatomical Organ Stress** (Brain, Heart, Liver, Stomach, Adrenals)
 - **Mental Performance & Brain Fog Risks** (Hour-by-hour cognitive forecast)
@@ -42,7 +42,7 @@ VitoSynth features 10 fully-integrated panels wrapped in a premium, dark-mode gl
 
 - **Framework:** React 19 + TypeScript 5.8 (Strict Typing)
 - **Build System:** Vite 6 (Zero-lag hot reloads + custom Rollup code-splitting chunks)
-- **Inference Engine:** `groq-sdk` (Llama-4-Maverick-17B Multimodal & Llama-3.3-70B-Versatile)
+- **Inference Engine:** server-side proxy (`api/groq.ts`) to Groq: `openai/gpt-oss-120b` (text), `openai/gpt-oss-20b` (fallback, coach), `qwen/qwen3.8-27b` (photos)
 - **Charting & Visuals:** Recharts SVG engine + Framer Motion micro-animations
 - **Styles:** Custom glassmorphism utilities, neon CSS themes (`#00F5E1`, `#A78BFA`), and Lucide icons
 
@@ -55,7 +55,7 @@ VitoSynth calculates predictions using a multi-layered diagnostic pipeline:
 ```mermaid
 graph TD
     A[Raw Inputs: User Profile + DNA SNPs + Microbiome baseline] --> B[Log Food: Text input or Multimodal Photo Scan]
-    B --> C[Groq Service: Llama 4 Maverick parses food ingredients and macronutrients]
+    B --> C[Groq Service: qwen3.8-27b or gpt-oss-120b parses food ingredients and macronutrients]
     C --> D[Chronotype & Circadian phase calculation]
     D --> E[Simulate Glycemic response curve]
     E --> F[Propagate Organ Stress: Pancreas load, Liver glycogen, Brain fog probability]
