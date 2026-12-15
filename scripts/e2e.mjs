@@ -104,6 +104,9 @@ await page.screenshot({ path: `${OUT}/v-story-end.png` });
 await dialog.getByRole("button", { name: "Log this meal" }).click();
 await dialog.waitFor({ state: "detached" });
 check("logging from the story closes it and opens the log", (await page.getByRole("button", { name: "Log", exact: true }).first().getAttribute("aria-current")) === "page");
+// The stub answers the report prompt with "{}": the Log view must survive incomplete model JSON.
+await page.waitForTimeout(1500);
+check("log view survives an incomplete AI report", (await page.getByText("VitoSynth failed to start").count()) === 0 && (await page.getByText("Not enough data yet").count()) >= 1);
 
 // Escape closes story
 await page.getByRole("button", { name: "Simulator" }).first().click();

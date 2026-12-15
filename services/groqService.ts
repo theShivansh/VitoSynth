@@ -1,4 +1,5 @@
 import type Groq from "groq-sdk";
+import * as shape from "../lib/sanitize";
 import {
   SimulationResult,
   Scenario,
@@ -76,21 +77,6 @@ const cleanJson = (text: string): string => {
     .trim();
 };
 
-/**
- * CRITICAL: Groq's response_format:{type:"json_object"} forces the LLM to
- * wrap top-level arrays in an object (e.g. {"scenarios":[...]} or {"data":[...]}).
- * This helper extracts the first array found in the parsed JSON,
- * regardless of what key the LLM chose to wrap it with.
- */
-const extractArray = <T = any>(raw: unknown): T[] => {
-  if (Array.isArray(raw)) return raw as T[];
-  if (raw !== null && typeof raw === 'object') {
-    for (const val of Object.values(raw as Record<string, unknown>)) {
-      if (Array.isArray(val)) return val as T[];
-    }
-  }
-  return [];
-};
 
 /** Calls Groq with automatic fallback on rate limits (429 / RESOURCE_EXHAUSTED) */
 const callGroq = async (
@@ -193,7 +179,7 @@ Return JSON exactly:
 
   try {
     const text = await callGroq(TEXT_MODEL, messages);
-    return JSON.parse(cleanJson(text));
+    return shape.foodLookup(JSON.parse(cleanJson(text)));
   } catch (e) {
     console.error("Food Lookup Error", e);
     throw new Error("Could not find food data");
@@ -242,7 +228,7 @@ Return JSON:
 
   try {
     const text = await callGroq(TEXT_MODEL, messages);
-    return JSON.parse(cleanJson(text));
+    return shape.healthReport(JSON.parse(cleanJson(text)));
   } catch (e) {
     console.error("Report Gen Error", e);
     throw new Error("Could not generate report");
@@ -407,17 +393,7 @@ Return this EXACT JSON schema (no extra fields, no markdown):
     const simText = await callGroq(TEXT_MODEL, simulationMessages);
     const simData = JSON.parse(cleanJson(simText));
 
-    return {
-      foodName: basicAnalysis.foodName,
-      macros: basicAnalysis.macros,
-      timeline: simData.timeline,
-      organStress: simData.organStress,
-      microbiome: simData.microbiome,
-      cognitive: simData.cognitive,
-      circadian: simData.circadian,
-      analysis: simData.analysis,
-      interventions: simData.interventions,
-    };
+    return shape.simulation(basicAnalysis, simData);
   } catch (error) {
     console.error("Phase 2 Simulation Error:", error);
     throw new Error("Metabolic simulation failed. Please try again.");
@@ -486,8 +462,8 @@ Return JSON array:
   ];
 
   const text = await callGroq(TEXT_MODEL, messages);
-  // extractArray unwraps {scenarios:[...]} that response_format:json_object forces
-  return extractArray(JSON.parse(cleanJson(text)));
+  // json_object mode wraps arrays ({scenarios:[...]}); shape.scenarios unwraps and validates
+  return shape.scenarios(JSON.parse(cleanJson(text)));
 };
 
 // ─── Physiological Stress Test ──────────────────────────────────────────────────
@@ -520,7 +496,7 @@ Return JSON array of 3 objects:
   ];
 
   const text = await callGroq(TEXT_MODEL, messages);
-  return extractArray<Scenario>(JSON.parse(cleanJson(text)));
+  return shape.scenarios(JSON.parse(cleanJson(text)));
 };
 
 // ─── Lifestyle Habit Projector ──────────────────────────────────────────────────
@@ -548,7 +524,7 @@ Return JSON array:
   ];
 
   const text = await callGroq(TEXT_MODEL, messages);
-  return extractArray<LifestyleProjection>(JSON.parse(cleanJson(text)));
+  return shape.lifestyle(JSON.parse(cleanJson(text)));
 };
 
 // ─── Future Self Projection (10-Year) ──────────────────────────────────────────
@@ -578,21 +554,7 @@ biomarkerDrift must be an array of short strings like ["HbA1c +0.5%", "Liver fat
   ];
 
   const text = await callGroq(TEXT_MODEL, messages);
-  const raw = JSON.parse(cleanJson(text));
-  // extractArray handles both direct arrays and object-wrapped arrays
-  const arr = extractArray<any>(raw);
-
-  return arr.map((item: any) => ({
-    period: String(item?.period ?? ''),
-    weightChange: Number(item?.weightChange ?? 0),
-    // Normalize biomarkerDrift — LLM sometimes returns a string instead of array
-    biomarkerDrift: Array.isArray(item?.biomarkerDrift)
-      ? item.biomarkerDrift.map(String)
-      : typeof item?.biomarkerDrift === 'string'
-        ? item.biomarkerDrift.split(/[,;|]/).map((s: string) => s.trim()).filter(Boolean)
-        : [],
-    description: String(item?.description ?? ''),
-  }));
+  return shape.futureSelf(JSON.parse(cleanJson(text)));
 };
 
 // ─── Genetic Analysis ───────────────────────────────────────────────────────────
@@ -625,7 +587,7 @@ Return JSON:
 
   try {
     const text = await callGroq(TEXT_MODEL, messages);
-    return JSON.parse(cleanJson(text));
+    return shape.genetics(JSON.parse(cleanJson(text)));
   } catch (e) {
     console.error("Genetic Analysis Error", e);
     throw new Error("Failed to analyze genetic data");
@@ -681,7 +643,7 @@ Return JSON:
 
   try {
     const text = await callGroq(TEXT_MODEL, messages);
-    return JSON.parse(cleanJson(text));
+    return shape.mealPlan(JSON.parse(cleanJson(text)));
   } catch (e) {
     console.error("Meal Plan Error", e);
     throw new Error("Failed to generate meal plan");
@@ -731,7 +693,7 @@ Return JSON:
       ];
       text = await callGroq(TEXT_MODEL, messages);
     }
-    return JSON.parse(cleanJson(text));
+    return shape.recipe(JSON.parse(cleanJson(text)));
   } catch (e) {
     console.error("Smart Chef Error", e);
     throw new Error("Failed to generate recipe");
@@ -787,7 +749,7 @@ Return JSON:
 
   try {
     const text = await callGroq(TEXT_MODEL, messages);
-    return JSON.parse(cleanJson(text));
+    return shape.fasting(JSON.parse(cleanJson(text)), hoursElapsed);
   } catch (e) {
     console.error("Fasting Calc Error", e);
     // Graceful fallback using raw time calculation
